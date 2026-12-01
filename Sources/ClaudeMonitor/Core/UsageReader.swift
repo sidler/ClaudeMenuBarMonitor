@@ -47,6 +47,10 @@ struct UsageSnapshot: Sendable {
     /// Total tokens per session over the week — counted from whole files, so this is
     /// more complete than the tail-based figure in `Session`.
     var sessionTokens: [String: Int] = [:]
+    /// What each session has cost, as its last `cost-state` entry reports it. Those
+    /// entries are written rarely and sit megabytes back, far outside the tail the
+    /// scanner reads, so this whole-file pass is the only place they turn up.
+    var sessionCost: [String: Double] = [:]
 
     var computedAt: Date = .now
     /// How long the scan took — the scan reads whole transcripts, not just their tails.
@@ -107,6 +111,7 @@ enum UsageReader {
         for sample in samples {
             snapshot.sessionTokens[sample.session, default: 0] += sample.tokens
         }
+        snapshot.sessionCost = sessionCost
 
         // Anthropic's own two windows, when the bridge is in place. They decide where
         // each window begins, so the tokens counted below describe exactly the window

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.5
+
+- The context window is measured against the right size from the first turn. The limit was
+  assumed to be 200k until the count climbed past it and only then switched to a million,
+  so a fresh session on a Claude 5 model showed a quarter full when it was a fifteenth. It
+  now comes from the model: every Claude 5 model carries a million tokens.
+- The cost is shown again. It is written to the transcript as a `cost-state` entry only
+  every few turns, and those entries sit megabytes back — far outside the tail the scanner
+  reads. The usage scan walks whole files anyway and had the figure all along; the popover
+  now falls back to it.
+- `--scan` prints the context limit beside the count.
+
 ## 1.0.4
 
 - The usage bars are proportional again. `ProgressView`'s linear style rounds both ends of

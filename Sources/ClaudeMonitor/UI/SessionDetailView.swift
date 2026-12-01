@@ -104,7 +104,7 @@ struct SessionDetailView: View {
             metric("Model", Fmt.modelName(session.model) ?? "—")
             metric("Running", session.startedAt.map { Fmt.elapsed(since: $0, now: store.now) } ?? "—")
             metric("Prompts", "\(session.turns)")
-            metric("Cost", session.costUSD.map(Fmt.money) ?? "—")
+            metric("Cost", cost(session).map(Fmt.money) ?? "—")
             metric("Changes", "+\(session.linesAdded) / −\(session.linesRemoved)")
             metric("Tools", "\(session.toolCalls)")
         }
@@ -142,6 +142,13 @@ struct SessionDetailView: View {
                 .progressViewStyle(.linear)
                 .tint(fraction > 0.85 ? Theme.waiting : Theme.working)
         }
+    }
+
+    /// `cost-state` entries are written rarely and sit far back in the transcript, well
+    /// outside the tail the scanner reads. The usage scan walks whole files, so when the
+    /// tail had none its figure is the one there is.
+    private func cost(_ session: Session) -> Double? {
+        session.costUSD ?? store.usage?.sessionCost[session.id]
     }
 
     private func history(_ session: Session) -> some View {
