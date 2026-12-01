@@ -165,10 +165,29 @@ enum SessionScanner {
             linesAdded: digest.linesAdded,
             linesRemoved: digest.linesRemoved,
             contextTokens: digest.contextTokens,
-            contextLimit: (digest.contextTokens ?? 0) > config.contextLimit ? 1_000_000 : config.contextLimit,
+            contextLimit: contextLimit(model: digest.model, tokens: digest.contextTokens ?? 0, config: config),
             lastPrompt: digest.lastPrompt,
             recent: digest.recent.reversed()
         )
+    }
+
+    /// Every Claude 5 model carries a million tokens; everything before them 200k.
+    /// Reading it off the model is what makes the figure right from the first turn --
+    /// waiting for the count to climb past 200k showed the wrong window until then.
+    ///
+    /// shortcut: a session that turned the million-token window off keeps being measured
+    /// against it, upgrade when the size is readable per session rather than per model.
+    private static func contextLimit(model: String?, tokens: Int, config: ScanConfig) -> Int {
+        let large = 1_000_000
+        if let generation = model.flatMap(generation), generation >= 5 { return large }
+        // An unknown model already past the small window must have a larger one.
+        return tokens > config.contextLimit ? large : config.contextLimit
+    }
+
+    /// `claude-opus-5-5` is 5, `claude-3-5-sonnet-20241022` is 3: the first number in
+    /// the id is the generation, wherever the family name sits around it.
+    private static func generation(of model: String) -> Int? {
+        model.split(separator: "-").compactMap { Int($0) }.first
     }
 
     private static func transcriptState(

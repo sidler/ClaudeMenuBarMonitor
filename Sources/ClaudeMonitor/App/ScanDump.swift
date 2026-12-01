@@ -18,7 +18,7 @@ enum ScanDump {
             if let branch = session.gitBranch { meta.append(branch) }
             if let model = Fmt.modelName(session.model) { meta.append(model) }
             if let cost = session.costUSD { meta.append(Fmt.money(cost)) }
-            if let tokens = session.contextTokens { meta.append("\(Fmt.tokens(tokens)) context") }
+            if let tokens = session.contextTokens { meta.append("\(Fmt.tokens(tokens)) / \(Fmt.tokens(session.contextLimit)) context") }
             meta.append("\(session.turns) prompts, \(session.toolCalls) tools")
             meta.append("+\(session.linesAdded)/−\(session.linesRemoved)")
             print("                   \(meta.joined(separator: " · "))")
